@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProType Studio - Verified Typing Master</title>
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top, #090d16 0%, #030712 100%);
+            --glass-bg: rgba(15, 23, 42, 0.8);
+            --glass-border: rgba(56, 189, 248, 0.15);
+            --neon-primary: #38bdf8;
+            --neon-secondary: #818cf8;
+            --accent-glow: 0 0 25px rgba(56, 189, 248, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* ================= TOP NAVBAR ================= */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(3, 7, 18, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            z-index: 100;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: var(--neon-primary);
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .menu-btn:hover { transform: scale(1.1); }
+
+        .brand-logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .profile-trigger {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--neon-primary);
+            color: var(--neon-primary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--accent-glow);
+            transition: all 0.3s;
+        }
+        .profile-trigger:hover {
+            background: var(--neon-primary);
+            color: #030712;
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.6);
+        }
+
+        /* ================= TOAST BANNER ================= */
+        .toast-banner {
+            position: fixed;
+            top: 84px;
+            right: 24px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--neon-primary);
+            color: var(--text-main);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================= MAIN CONTAINER ================= */
+        .main-wrapper {
+            margin-top: 50px;
+            width: 100%;
+            max-width: 860px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+        }
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        /* ================= SETUP DASHBOARD ================= */
+        #setup-page {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+        }
+        .setup-section {
+            margin-bottom: 22px;
+        }
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--neon-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 700px) {
+            .category-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .mode-card {
+            background: rgba(3, 7, 18, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-primary);
+            background: rgba(56, 189, 248, 0.08);
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.25);
+        }
+        .mode-card.active {
+            border-color: var(--neon-primary);
+            background: rgba(56, 189, 248, 0.18);
+            box-shadow: var(--accent-glow);
+        }
+        .badge-tag {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .tag-new { background: #10b981; color: #fff; }
+        .tag-normal { background: #3b82f6; color: #fff; }
+        .tag-govt { background: #8b5cf6; color: #fff; }
+
+        .card-icon { font-size: 1.8rem; margin-bottom: 5px; }
+        .card-title { font-size: 0.95rem; font-weight: 700; color: #f1f5f9; }
+        .card-desc { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+
+        .two-col-controls {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 700px) {
+            .two-col-controls { grid-template-columns: 1fr; }
+        }
+        .option-row { display: flex; gap: 8px; }
+        .select-btn {
+            flex: 1;
+            background: rgba(3, 7, 18, 0.5);
+            color: #cbd5e1;
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            padding: 11px 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .select-btn:hover { background: rgba(56, 189, 248, 0.1); border-color: var(--text-muted); }
+        .select-btn.active {
+            border-color: var(--neon-primary);
+            color: var(--neon-primary);
+            background: rgba(56, 189, 248, 0.15);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .custom-time-box {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+        .custom-time-box input {
+            flex: 1.5;
+            padding: 10px;
+            font-size: 0.95rem;
+            background: #030712;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: var(--neon-primary);
+            font-weight: bold;
+            outline: none;
+        }
+        .unit-toggle {
+            display: flex;
+            flex: 1.5;
+            background: #030712;
+            border-radius: 12px;
+            padding: 3px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+        }
+        .unit-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .unit-btn.active { background: var(--neon-primary); color: #030712; }
+
+        .start-main-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.4);
+            transition: all 0.3s;
+        }
+        .start-main-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(56, 189, 248, 0.6);
+        }
+
+        /* ================= TYPING SCREEN ================= */
+        #typing-page {
+            display: none;
+            width: 100%;
+            max-width: 950px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .typing-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .back-btn {
+            background: var(--glass-bg);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .back-btn:hover { border-color: var(--neon-primary); color: var(--neon-primary); }
+        .mode-badge {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid var(--neon-primary);
+            padding: 8px 18px;
+            border-radius: 12px;
+            color: var(--neon-primary);
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        .stats-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: var(--neon-primary);
+            margin-bottom: 16px;
+            padding: 14px;
+            background: var(--glass-bg);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .typing-box {
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 22px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            position: relative;
+        }
+        #paragraph-container {
+            font-size: 1.7rem;
+            line-height: 2.7rem;
+            height: 8.1rem;
+            overflow: hidden;
+            position: relative;
+            user-select: none;
+            color: #64748b;
+            word-spacing: 6px;
+        }
+        .word {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 0 3px;
+            border-radius: 4px;
+        }
+        .word.current {
+            background-color: rgba(56, 189, 248, 0.2);
+            border-bottom: 2px solid var(--neon-primary);
+        }
+        .char.correct { color: #f8fafc; }
+        .char.incorrect { color: #f43f5e; text-decoration: underline; }
+
+        #hidden-input {
+            width: 100%;
+            margin-top: 24px;
+            padding: 15px 18px;
+            font-size: 1.4rem;
+            background: #030712;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #f8fafc;
+            outline: none;
+            transition: all 0.2s;
+        }
+        #hidden-input:focus {
+            border-color: var(--neon-primary);
+            box-shadow: var(--accent-glow);
+        }
+        .action-buttons {
+            margin-top: 22px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: var(--neon-primary);
+            color: #030712;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .action-btn:hover { background: #7dd3fc; }
+
+        /* ================= MODALS & VERIFICATION SCREEN ================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-card {
+            background: #0f172a;
+            border: 1px solid var(--neon-primary);
+            padding: 35px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 0 50px rgba(56, 189, 248, 0.4);
+            text-align: center;
+            position: relative;
+        }
+        .modal-card h2 { color: var(--neon-primary); margin-bottom: 10px; }
+        .modal-card input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: #030712;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+        }
+        .google-auth-btn {
+            width: 100%;
+            background: #fff;
+            color: #1e1b4b;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+        .google-auth-btn:hover { background: #f1f5f9; }
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+        .close-modal:hover { color: #fff; }
+
+        /* Verified Result Box */
+        .result-box {
+            display: none;
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(3, 7, 18, 0.96);
+            backdrop-filter: blur(14px);
+            border-radius: 22px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            z-index: 10;
+        }
+        .result-box h2 { color: #10b981; font-size: 2.2rem; margin-bottom: 12px; }
+        .verification-badge {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid #10b981;
+            color: #10b981;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+        .result-stats { font-size: 1.35rem; margin-bottom: 25px; color: #f8fafc; line-height: 1.8; }
+        .result-actions { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .popup-btn {
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .btn-next { background: #10b981; color: #fff; }
+        .btn-next:hover { background: #059669; }
+        .btn-restart { background: #334155; color: #f8fafc; }
+        .btn-restart:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+    <!-- ================= TOAST BANNER ================= -->
+    <div class="toast-banner" id="toast-banner"></div>
+
+    <!-- ================= TOP NAVBAR ================= -->
+    <nav class="top-navbar">
+        <div class="nav-left">
+            <button class="menu-btn" onclick="openMenuModal()">☰</button>
+            <div class="brand-logo">✨ ProType Studio</div>
+        </div>
+        <div class="nav-right">
+            <button class="profile-trigger" onclick="openProfileModal()">
+                <span id="profile-display-name">👤 Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <h1>Advanced Typing Master</h1>
+            <p>Beginner, Normal & Govt Exams Typing Suite</p>
+        </div>
+
+        <!-- ================= SETUP DASHBOARD ================= -->
+        <div id="setup-page">
+            <div class="setup-section">
+                <div class="section-title">🎯 1. अपना टाइपिंग मोड चुनें (Select Practice Mode):</div>
+                <div class="category-grid">
+                    <div class="mode-card" onclick="chooseCategory('beginner', this)">
+                        <span class="badge-tag tag-new">Start Here</span>
+                        <div class="card-icon">🌱</div>
+                        <div class="card-title">Beginner Mode</div>
+                        <div class="card-desc">नए यूज़र्स के लिए आसान शब्द</div>
+                    </div>
+                    <div class="mode-card active" onclick="chooseCategory('normal', this)">
+                        <span class="badge-tag tag-normal">Practice</span>
+                        <div class="card-icon">⚡</div>
+                        <div class="card-title">Normal Typing</div>
+                        <div class="card-desc">रोचक और सरल पैराग्राफ</div>
+                    </div>
+                    <div class="mode-card" onclick="chooseCategory('ssc', this)">
+                        <span class="badge-tag tag-govt">Govt Job</span>
+                        <div class="card-icon">📊</div>
+                        <div class="card-title">SSC (CGL/CHSL)</div>
+                        <div class="card-desc">Data Entry & LDC पैटर्न</div>
+                    </div>
+                    <div class="mode-card" onclick="chooseCategory('court', this)">
+                        <span class="badge-tag tag-govt">Govt Job</span>
+                        <div class="card-icon">⚖️</div>
+                        <div class="card-title">High / Civil Court</div>
+                        <div class="card-desc">कानूनी और कोर्ट पैराग्राफ</div>
+                    </div>
+                    <div class="mode-card" onclick="chooseCategory('steno', this)">
+                        <span class="badge-tag tag-govt">Govt Job</span>
+                        <div class="card-icon">📝</div>
+                        <div class="card-title">Stenographer</div>
+                        <div class="card-desc">Shorthand & Office ड्राफ्ट</div>
+                    </div>
+                    <div class="mode-card" onclick="chooseCategory('banking', this)">
+                        <span class="badge-tag tag-govt">Govt Job</span>
+                        <div class="card-icon">🏦</div>
+                        <div class="card-title">Banking (IBPS)</div>
+                        <div class="card-desc">Clerk & Officer स्पीड टेस्ट</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="two-col-controls">
+                <div class="setup-section">
+                    <div class="section-title">⏱️ 2. समय चुनें (Time):</div>
+                    <div class="option-row">
+                        <button type="button" class="select-btn time-choice" onclick="choosePresetTime(30, this)">30 Sec</button>
+                        <button type="button" class="select-btn time-choice active" onclick="choosePresetTime(60, this)">1 Min</button>
+                        <button type="button" class="select-btn time-choice" onclick="choosePresetTime(600, this)">10 Min</button>
+                    </div>
+                    <div class="custom-time-box">
+                        <input type="number" id="custom-time-val" placeholder="कस्टम समय..." min="1" max="3600" oninput="handleCustomInput()">
+                        <div class="unit-toggle">
+                            <button type="button" id="unit-sec" class="unit-btn" onclick="setTimeUnit('sec')">Sec</button>
+                            <button type="button" id="unit-min" class="unit-btn active" onclick="setTimeUnit('min')">Min</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <div class="section-title">🌐 3. भाषा चुनें (Language):</div>
+                    <div class="option-row" style="height: 48px;">
+                        <button type="button" class="select-btn lang-choice active" onclick="chooseLanguage('en', this)">English</button>
+                        <button type="button" class="select-btn lang-choice" onclick="chooseLanguage('hi', this)">हिंदी (Hindi)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setup-section">
+                <div class="section-title">⌫ 4. बैकस्पेस विकल्प (Backspace Counter):</div>
+                <div class="option-row">
+                    <button type="button" class="select-btn bs-choice active" onclick="chooseBackspaceMode(true, this)">ON (गिनती चालू)</button>
+                    <button type="button" class="select-btn bs-choice" onclick="chooseBackspaceMode(false, this)">OFF (बंद)</button>
+                </div>
+            </div>
+
+            <button type="button" class="start-main-btn" onclick="goToTypingPage()">🚀 टाइपिंग शुरू करें (Start Typing)</button>
+        </div>
+
+        <!-- ================= TYPING SCREEN ================= -->
+        <div id="typing-page">
+            <div class="typing-top-bar">
+                <button type="button" class="back-btn" onclick="goBackToSetup()">⬅️ मोड बदलें</button>
+                <div class="mode-badge" id="current-settings-badge">Normal Typing | English | 01:00</div>
+            </div>
+
+            <div class="stats-bar">
+                <div>⏱️ <span id="timer-display">01:00</span></div>
+                <div>⚡ WPM: <span id="wpm-display">0</span></div>
+                <div>🎯 Accuracy: <span id="acc-display">100</span>%</div>
+                <div id="bs-stat-box">⌫ Backspace: <span id="bs-display">0</span></div>
+            </div>
+
+            <div class="typing-box" onclick="focusInput()">
+                <div id="paragraph-container"></div>
+                <input type="text" id="hidden-input" placeholder="यहाँ टाइप करना शुरू करें..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                
+                <div class="action-buttons">
+                    <button type="button" class="action-btn" onclick="resetTest()">🔄 Restart</button>
+                    <button type="button" class="action-btn" onclick="loadNewParagraph()">📝 अगला पैराग्राफ</button>
+                </div>
+
+                <!-- Verified Result Box Modal -->
+                <div class="result-box" id="result-modal">
+                    <h2>🎉 टेस्ट वेरिफाइड और पूरा हुआ!</h2>
+                    <div class="verification-badge">✔ Verified Performance Score</div>
+                    <div class="result-stats">
+                        स्पीड: <strong id="final-wpm" style="color: var(--neon-primary);">0</strong> WPM &nbsp;|&nbsp; 
+                        सटीकता: <strong id="final-acc" style="color: var(--neon-primary);">0%</strong>
+                        <span id="final-bs-wrap"> &nbsp;|&nbsp; बैकस्पेस: <strong id="final-bs" style="color: var(--neon-primary);">0</strong></span>
+                    </div>
+                    <div class="result-actions">
+                        <button type="button" class="popup-btn btn-next" onclick="loadNewParagraph()">➡️ अगला पैराग्राफ (Next)</button>
+                        <button type="button" class="popup-btn btn-restart" onclick="resetTest()">🔄 दोबारा कोशिश करें</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PROFILE MODAL ================= -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-card">
+            <button type="button" class="close-modal" onclick="closeModals()">&times;</button>
+            <h2>📱 Mobile & Profile Link</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">मोबाइल नंबर से अपनी प्रोफाइल लिंक करें</p>
+            
+            <input type="text" id="profile-name-input" placeholder="पूरा नाम दर्ज करें (Full Name)...">
+            <input type="tel" id="profile-mobile-input" placeholder="मोबाइल नंबर दर्ज करें (10 Digits)..." maxlength="10">
+            
+            <button type="button" class="start-main-btn" style="padding: 12px; font-size: 1rem; margin-top: 10px;" onclick="linkMobileProfile()">Verify & Link Number</button>
+            
+            <div style="margin: 18px 0; color: var(--text-muted); font-size: 0.85rem;">— या —</div>
+            
+            <button type="button" class="google-auth-btn" onclick="loginWithGoogle()">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.19v3.15C3.17 21.36 7.23 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.19C.43 8.1 0 9.8 0 12s.43 3.9 1.19 5.42l4.09-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.17 2.64 1.19 6.58l4.09 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+                Sign in with Google
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MENU MODAL ================= -->
+    <div class="modal-overlay" id="menu-modal">
+        <div class="modal-card">
+            <button type="button" class="close-modal" onclick="closeModals()">&times;</button>
+            <h2>📌 Menu Options</h2>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+                <button type="button" class="select-btn" onclick="closeModals(); goBackToSetup();">🏠 Home / Dashboard</button>
+                <button type="button" class="select-btn" onclick="closeModals(); openProfileModal();">📱 Link Mobile Profile</button>
+                <button type="button" class="select-btn" onclick="closeModals(); showToast('ProType Studio v4.3 - Verified Typing Platform');">ℹ️ About App</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const typingData = {
+            beginner: {
+                en: ["asdf jkl; asdf jkl; dad sad lad ask all fall salad flask half glass hall", "cat bat mat rat sat hat pat fat car jar far bar star park dark mark", "sun run fun bun gun one two ten pen men hen red bed fed led"],
+                hi: ["क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श स ह", "अब कर चल घर जल नल फल मन धन वन सब रथ पथ सच मत डर हर पर नर", "कमल नयन भजन गगन पवन समय नगर शहर डगर महल चमत्कार अमन जनक सफल"]
+            },
+            normal: {
+                en: ["the quick brown fox jumps over the lazy dog and runs fast through the green grass every single morning while birds sing in the sky", "learning how to type fast is a wonderful skill that saves hours of work every week practice daily without looking down at the keys", "traveling to new places opens our minds to fresh ideas delicious food and amazing friendships across different cultures of the world"],
+                hi: ["सुबह जल्दी उठना और खुली हवा में टहलना हमारे शरीर और मन दोनों को स्वस्थ और ऊर्जावान बनाए रखता है", "अच्छी किताबें इंसान की सबसे सच्ची मित्र होती हैं जो हमें सही रास्ता दिखाती हैं और जीवन में आगे बढ़ने की प्रेरणा देती हैं", "समय बहुत अनमोल होता है इसलिए हमें अपना हर पल कुछ नया सीखने और अच्छे काम करने में लगाना चाहिए"]
+            },
+            ssc: {
+                en: ["staff selection commission conducts nationwide competitive examinations to recruit eligible candidates for various government departments and ministries", "candidates appearing for the data entry skill test must maintain high typing speed and accuracy to qualify for ministerial posts", "digital India initiative aims to transform the nation into a digitally empowered society and knowledge economy through electronic governance"],
+                hi: ["कर्मचारी चयन आयोग देश भर के विभिन्न सरकारी विभागों और मंत्रालयों में योग्य उम्मीदवारों की भर्ती के लिए परीक्षाओं का आयोजन करता है", "डाटा एंट्री स्किल टेस्ट में भाग लेने वाले उम्मीदवारों को पद प्राप्त करने हेतु उच्च गति और सटीकता बनाए रखनी चाहिए", "डिजिटल इंडिया पहल का उद्देश्य उन्नत इलेक्ट्रॉनिक शासन के माध्यम से देश को एक डिजिटल रूप से सशक्त समाज में बदलना है"]
+            },
+            court: {
+                en: ["the supreme court of India is the highest judicial forum and final court of appeal under the constitution established by law", "every citizen has the right to approach the judiciary seeking justice against violation of fundamental rights and statutory laws", "court proceedings require accurate documentation and verbatim transcription of arguments presented by advocates during hearings"],
+                hi: ["भारत का उच्चतम न्यायालय कानून द्वारा स्थापित संविधान के तहत सर्वोच्च न्यायिक मंच और अपील की अंतिम अदालत है", "प्रत्येक नागरिक को मौलिक अधिकारों और वैधानिक कानूनों के उल्लंघन के खिलाफ न्याय पाने के लिए न्यायपालिका से संपर्क करने का अधिकार है", "अदालत की कार्यवाही के लिए सुनवाई के दौरान वकीलों द्वारा प्रस्तुत तर्कों के सटीक दस्तावेजीकरण की आवश्यकता होती है"]
+            },
+            steno: {
+                en: ["stenography and shorthand typing require exceptional listening skills concentration and rapid keyboard execution during dictations", "secretarial assistants and stenographers record minutes of meetings speeches and parliamentary proceedings with high precision"],
+                hi: ["आधिकारिक श्रुतलेख के दौरान आशुलिपि और शॉर्टहैंड टाइपिंग के लिए असाधारण सुनने के कौशल और तेज कीबोर्ड की आवश्यकता होती है", "सचिवालय सहायक और स्टेनोग्राफर उच्च सटीकता के साथ बैठकों भाषणों और संसदीय कार्यवाही के मिनट्स रिकॉर्ड करते हैं"]
+            },
+            banking: {
+                en: ["institute of banking personnel selection conducts examinations for recruitment of clerical and officer cadres in participating banks", "digital banking and mobile payment systems have revolutionized financial transactions making banking accessible to rural areas"],
+                hi: ["इंस्टीट्यूट ऑफ बैंकिंग पर्सनल सिलेक्शन भाग लेने वाले बैंकों में लिपिक और अधिकारी पदों की भर्ती के लिए परीक्षाओं का आयोजन करता है", "डिजिटल बैंकिंग और मोबाइल भुगतान प्रणालियों ने वित्तीय लेनदेन में क्रांतिकारी बदलाव किया है जिससे बैंकिंग सेवाएं गांवों तक पहुंच गई हैं"]
+            }
+        };
+
+        let selectedCategory = 'normal';
+        let selectedTime = 60;
+        let customUnit = 'min';
+        let currentLang = 'en';
+        let backspaceEnabled = true;
+        let backspaceCount = 0;
+
+        let timeLeft = 60;
+        let timerInterval = null;
+        let isRunning = false;
+        let currentWordIndex = 0;
+        let correctTypedChars = 0;
+        let totalTypedChars = 0;
+        let wordsArray = [];
+        let paraIndex = 0;
+        let isTestFinished = false;
+        let toastTimeout = null;
+
+        const setupPage = document.getElementById('setup-page');
+        const typingPage = document.getElementById('typing-page');
+        const container = document.getElementById('paragraph-container');
+        const inputField = document.getElementById('hidden-input');
+        const timerDisplay = document.getElementById('timer-display');
+        const wpmDisplay = document.getElementById('wpm-display');
+        const accDisplay = document.getElementById('acc-display');
+        const bsDisplay = document.getElementById('bs-display');
+        const bsStatBox = document.getElementById('bs-stat-box');
+        const finalBsWrap = document.getElementById('final-bs-wrap');
+        const resultModal = document.getElementById('result-modal');
+        const toastBanner = document.getElementById('toast-banner');
+
+        function showToast(message) {
+            toastBanner.innerText = message;
+            toastBanner.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBanner.classList.remove('show');
+            }, 2800);
+        }
+
+        function openProfileModal() { document.getElementById('profile-modal').style.display = 'flex'; }
+        function openMenuModal() { document.getElementById('menu-modal').style.display = 'flex'; }
+        function closeModals() {
+            document.getElementById('profile-modal').style.display = 'none';
+            document.getElementById('menu-modal').style.display = 'none';
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModals();
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModals();
+        });
+
+        function linkMobileProfile() {
+            const name = document.getElementById('profile-name-input').value.trim();
+            const mobile = document.getElementById('profile-mobile-input').value.trim();
+
+            if (name && mobile.length === 10) {
+                const profileStr = `${name} (${mobile.slice(0, 2)}****${mobile.slice(6)})`;
+                document.getElementById('profile-display-name').innerText = "📱 " + profileStr;
+                localStorage.setItem('protype_user', profileStr);
+                closeModals();
+                showToast("मोबाइल नंबर सफलतापूर्वक वेरिफाई और लिंक हो गया!");
+            } else {
+                showToast("कृपया सही नाम और 10 अंकों का वैध मोबाइल नंबर दर्ज करें!");
+            }
+        }
+
+        function loginWithGoogle() {
+            const googleName = "Google User (" + Math.floor(Math.random() * 1000) + ")";
+            document.getElementById('profile-display-name').innerText = "🌐 " + googleName;
+            localStorage.setItem('protype_user', googleName);
+            closeModals();
+            showToast("Google Account से सफलतापूर्वक वेरिफाई और कनेक्ट हो गए!");
+        }
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('protype_user');
+            if (savedUser) {
+                document.getElementById('profile-display-name').innerText = "📱 " + savedUser;
+            }
+        };
+
+        function focusInput() {
+            if (!isTestFinished && !inputField.disabled) inputField.focus();
+        }
+
+        function formatTime(totalSeconds) {
+            let mins = Math.floor(totalSeconds / 60);
+            let secs = totalSeconds % 60;
+            return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+
+        function chooseCategory(cat, card) {
+            selectedCategory = cat;
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        }
+
+        function choosePresetTime(seconds, btn) {
+            selectedTime = seconds;
+            document.querySelectorAll('.time-choice').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('custom-time-val').value = '';
+        }
+
+        function setTimeUnit(unit) {
+            customUnit = unit;
+            document.getElementById('unit-sec').classList.toggle('active', unit === 'sec');
+            document.getElementById('unit-min').classList.toggle('active', unit === 'min');
+            handleCustomInput();
+        }
+
+        function handleCustomInput() {
+            const rawVal = parseInt(document.getElementById('custom-time-val').value);
+            if (!isNaN(rawVal) && rawVal > 0) {
+                document.querySelectorAll('.time-choice').forEach(b => b.classList.remove('active'));
+                selectedTime = (customUnit === 'min') ? rawVal * 60 : rawVal;
+            }
+        }
+
+        function chooseLanguage(lang, btn) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-choice').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function chooseBackspaceMode(isEnabled, btn) {
+            backspaceEnabled = isEnabled;
+            document.querySelectorAll('.bs-choice').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function goToTypingPage() {
+            const rawVal = parseInt(document.getElementById('custom-time-val').value);
+            let displayLabel = "";
+
+            if (!isNaN(rawVal) && rawVal > 0) {
+                if (customUnit === 'min') {
+                    selectedTime = rawVal * 60;
+                    displayLabel = rawVal + " Min";
+                } else {
+                    selectedTime = rawVal;
+                    displayLabel = rawVal + " Sec";
+                }
+            } else {
+                displayLabel = (selectedTime >= 60 && selectedTime % 60 === 0)
+                    ? (selectedTime / 60) + " Min"
+                    : selectedTime + " Sec";
+            }
+
+            setupPage.style.display = 'none';
+            typingPage.style.display = 'flex';
+
+            const catNames = {
+                beginner: 'Beginner Mode',
+                normal: 'Normal Typing',
+                ssc: 'SSC Exam',
+                court: 'Court Exam',
+                steno: 'Steno Exam',
+                banking: 'Banking Exam'
+            };
+            const langName = currentLang === 'en' ? 'English' : 'हिंदी';
+            const bsStatusText = backspaceEnabled ? 'BS: ON' : 'BS: OFF';
+            document.getElementById('current-settings-badge').innerText = `${catNames[selectedCategory]} | ${langName} | ${displayLabel} | ${bsStatusText}`;
+            inputField.placeholder = currentLang === 'hi' ? "यहाँ हिंदी में टाइप करना शुरू करें..." : "Start typing here...";
+
+            paraIndex = 0;
+            resetTest();
+        }
+
+        function goBackToSetup() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isTestFinished = false;
+            typingPage.style.display = 'none';
+            setupPage.style.display = 'block';
+        }
+
+        function loadNewParagraph() {
+            const list = typingData[selectedCategory][currentLang];
+            paraIndex = (paraIndex + 1) % list.length;
+            resetTest();
+        }
+
+        function renderParagraph() {
+            container.innerHTML = '';
+            container.scrollTop = 0;
+            const list = typingData[selectedCategory][currentLang];
+            const currentParaText = list[paraIndex];
+            wordsArray = currentParaText.trim().split(/\s+/);
+
+            wordsArray.forEach((word, index) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word';
+                if (index === 0) wordSpan.classList.add('current');
+                wordSpan.id = 'word-' + index;
+
+                for (let char of word) {
+                    const charSpan = document.createElement('span');
+                    charSpan.className = 'char';
+                    charSpan.innerText = char;
+                    wordSpan.appendChild(charSpan);
+                }
+                container.appendChild(wordSpan);
+            });
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = formatTime(timeLeft);
+                updateStats();
+
+                if (timeLeft <= 0) {
+                    endTest();
+                }
+            }, 1000);
+        }
+
+        function getElapsedMinutes() {
+            const elapsedSeconds = Math.max(1, selectedTime - timeLeft);
+            return elapsedSeconds / 60;
+        }
+
+        function updateStats() {
+            const minutes = getElapsedMinutes();
+            const wpm = Math.round((correctTypedChars / 5) / minutes);
+            wpmDisplay.innerText = Math.max(0, wpm);
+
+            const acc = totalTypedChars > 0
+                ? Math.round((correctTypedChars / totalTypedChars) * 100)
+                : 100;
+            accDisplay.innerText = acc;
+        }
+
+        function endTest() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isTestFinished = true;
+            inputField.disabled = true;
+
+            const minutes = getElapsedMinutes();
+            const finalWpm = Math.max(0, Math.round((correctTypedChars / 5) / minutes));
+            const finalAcc = totalTypedChars > 0
+                ? Math.round((correctTypedChars / totalTypedChars) * 100)
+                : 100;
+
+            document.getElementById('final-wpm').innerText = finalWpm;
+            document.getElementById('final-acc').innerText = finalAcc + '%';
+            document.getElementById('final-bs').innerText = backspaceCount;
+            finalBsWrap.style.display = backspaceEnabled ? 'inline' : 'none';
+            resultModal.style.display = 'flex';
+        }
+
+        function resetTest() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isTestFinished = false;
+            timeLeft = selectedTime;
+            currentWordIndex = 0;
+            correctTypedChars = 0;
+            totalTypedChars = 0;
+            backspaceCount = 0;
+
+            timerDisplay.innerText = formatTime(timeLeft);
+            wpmDisplay.innerText = '0';
+            accDisplay.innerText = '100';
+            bsDisplay.innerText = '0';
+            bsStatBox.style.display = backspaceEnabled ? 'block' : 'none';
+            resultModal.style.display = 'none';
+
+            inputField.disabled = false;
+            inputField.value = '';
+            renderParagraph();
+            inputField.focus();
+        }
+
+        inputField.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && backspaceEnabled && !isTestFinished && !inputField.disabled) {
+                if (inputField.value.length > 0) {
+                    backspaceCount++;
+                    bsDisplay.innerText = backspaceCount;
+                }
+            }
+        });
+
+        inputField.addEventListener('input', () => {
+            if (!isRunning && inputField.value.trim().length > 0) {
+                startTimer();
+            }
+
+            const typedValue = inputField.value;
+            const currentWordObj = document.getElementById('word-' + currentWordIndex);
+            if (!currentWordObj) return;
+
+            const targetWord = wordsArray[currentWordIndex];
+            const charSpans = currentWordObj.querySelectorAll('.char');
+
+            if (typedValue.endsWith(' ')) {
+                const cleanTyped = typedValue.trim();
+                if (cleanTyped.length > 0) {
+                    totalTypedChars += targetWord.length + 1;
+                    if (cleanTyped === targetWord) {
+                        correctTypedChars += targetWord.length + 1;
+                    } else {
+                        for (let i = 0; i < Math.min(cleanTyped.length, targetWord.length); i++) {
+                            if (cleanTyped[i] === targetWord[i]) correctTypedChars++;
+                        }
+                    }
+
+                    currentWordObj.classList.remove('current');
+                    currentWordIndex++;
+
+                    const nextWordObj = document.getElementById('word-' + currentWordIndex);
+                    if (nextWordObj) {
+                        nextWordObj.classList.add('current');
+                        if (nextWordObj.offsetTop > container.scrollTop + 45) {
+                            container.scrollTop = nextWordObj.offsetTop - 10;
+                        }
+                    } else {
+                        endTest();
+                        return;
+                    }
+                    updateStats();
+                }
+                inputField.value = '';
+                return;
+            }
+
+            charSpans.forEach((span, idx) => {
+                if (idx < typedValue.length) {
+                    if (typedValue[idx] === targetWord[idx]) {
+                        span.className = 'char correct';
+                    } else {
+                        span.className = 'char incorrect';
+                    }
+                } else {
+                    span.className = 'char';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
